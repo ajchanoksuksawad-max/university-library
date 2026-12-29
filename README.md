@@ -25,9 +25,10 @@
 1. สร้าง GitHub repository และอัปโหลดไฟล์ทั้งหมดในโฟลเดอร์นี้
 2. ใน Render เลือก **New + → Blueprint** แล้วเชื่อม GitHub repository นี้
 3. Render อ่าน `render.yaml` เพื่อสร้าง Web Service และ PostgreSQL
-4. หลัง deploy เสร็จ เปิด Shell ของ Web Service แล้วรัน `npm run db:init`
-5. สร้างบัญชีแอดมิน: ใน Render Dashboard → Environment เพิ่ม `ADMIN_NAME`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` แล้วใช้ Shell รัน `npm run admin:create`
-6. เปิด URL ของ Web Service แล้วทดสอบสมัครสมาชิก/เข้าสู่ระบบ/เพิ่มหนังสือ
+4. กรอก ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD (12 ตัวขึ้นไป) ตอนสร้าง Blueprint ระบบจะสร้างตารางและแอดมินเองเมื่อเริ่มทำงาน
+5. หน้าแอดมินอยู่ที่ /admin.html
+
+> ฐานข้อมูลฟรีของ Render หมดอายุ 30 วันหลังสร้าง
 
 ### หมายเหตุสำคัญ
 - ตั้งรหัสผ่านแอดมินที่คาดเดายากและห้ามส่ง `.env` หรือรหัสผ่านขึ้น GitHub

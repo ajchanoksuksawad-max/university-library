@@ -1,0 +1,6 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ระบบแอดมิน | RUS Library</title><link rel="stylesheet" href="/style.css"></head>
+<body><header class="topbar"><a class="brand" href="/"><span class="brand-mark">R</span><span><b>ระบบแอดมิน</b><small>RUS Library</small></span></a><div class="account"><a class="btn btn-outline" href="/">หน้าเว็บหลัก</a><button class="btn btn-outline hidden" id="logout">ออกจากระบบ</button></div></header>
+<main class="section">
+<form id="login" class="modal-card hidden" style="margin:auto"><h2>เข้าสู่ระบบแอดมิน</h2><div class="field"><label>อีเมล</label><input name="email" type="email" required></div><div class="field"><label>รหัสผ่าน</label><input name="password" type="password" required></div><button class="btn btn-primary">เข้าสู่ระบบ</button></form>
+<div id="panel" class="hidden"><div class="admin-tabs" id="tabs"></div><button class="btn btn-primary" id="add"></button><div class="table-wrap" id="list" style="margin-top:15px"></div></div></main>
+<div id="modal" class="modal hidden"><div class="modal-card"><button class="modal-close" id="close">×</button><form id="form"></form></div></div><div id="toast" class="toast"></div><script src="/admin.js"></script></body></html>

@@ -36,8 +36,14 @@ function setAuthCookie(res, token) {
 function auth(req, res, next) {
   const token = req.cookies.library_token;
   if (!token) return res.status(401).json({ error: 'กรุณาเข้าสู่ระบบก่อน' });
-  try { req.user = jwt.verify(token, process.env.JWT_SECRET); next(); }
+  let data;
+  try { data = jwt.verify(token, process.env.JWT_SECRET); }
   catch { res.clearCookie('library_token'); return res.status(401).json({ error: 'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่' }); }
+  // อ่านสิทธิ์ล่าสุดจากฐานข้อมูล เผื่อบัญชีถูกลบหรือเปลี่ยนสิทธิ์
+  pool.query('SELECT id,role FROM users WHERE id=$1', [data.id]).then(({ rows }) => {
+    if (!rows[0]) return res.status(401).json({ error: 'ไม่พบบัญชีผู้ใช้' });
+    req.user = rows[0]; next();
+  }).catch(next);
 }
 function admin(req, res, next) {
   if (req.user?.role !== 'admin') return res.status(403).json({ error: 'เฉพาะผู้ดูแลระบบเท่านั้น' });
@@ -167,6 +173,7 @@ app.post('/api/loans/:id/return', auth, admin, asyncRoute(async (req,res) => {
   } catch(e) { await client.query('ROLLBACK'); throw e; } finally { client.release(); }
 }));
 
+require('./admin-routes')(app, { pool, auth, admin, asyncRoute });
 app.get('*', (_req,res) => res.sendFile(path.join(__dirname,'public','index.html')));
 app.use((err,_req,res,_next) => {
   console.error(err);
@@ -174,4 +181,16 @@ app.use((err,_req,res,_next) => {
   res.status(500).json({error: process.env.NODE_ENV==='production' ? 'เกิดข้อผิดพลาดในระบบ กรุณาลองใหม่' : err.message});
 });
 const port = process.env.PORT || 3000;
-app.listen(port, () => console.log(`University Library running on port ${port}`));
+// สร้างตาราง หมวดหมู่ และแอดมินคนแรกอัตโนมัติ (ไม่ต้องใช้ Shell)
+async function setup() {
+  await pool.query(require('fs').readFileSync(path.join(__dirname, 'db/schema.sql'), 'utf8'));
+  const { rows } = await pool.query('SELECT 1 FROM categories LIMIT 1');
+  if (!rows[0]) for (const name of ['ทั่วไป','วิทยาศาสตร์และเทคโนโลยี','วิศวกรรมศาสตร์','บริหารธุรกิจ','ภาษาและมนุษยศาสตร์','วิทยานิพนธ์'])
+    await pool.query('INSERT INTO categories(name) VALUES($1) ON CONFLICT DO NOTHING', [name]);
+  const { ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
+  if (ADMIN_EMAIL && ADMIN_PASSWORD?.length >= 12)
+    await pool.query("INSERT INTO users(full_name,email,password_hash,role) VALUES($1,LOWER($2),$3,'admin') ON CONFLICT(email) DO NOTHING",
+      [ADMIN_NAME || 'ผู้ดูแลระบบ', ADMIN_EMAIL, await bcrypt.hash(ADMIN_PASSWORD, 12)]);
+}
+setup().then(() => app.listen(port, () => console.log(`University Library running on port ${port}`)))
+  .catch(e => { console.error(e); process.exit(1); });
