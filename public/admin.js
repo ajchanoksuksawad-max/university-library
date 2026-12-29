@@ -57,6 +57,13 @@ document.addEventListener('click', async e => {
   } catch (err) { toast(err.message); }
 });
 $('#add').onclick = () => openForm().catch(e => toast(e.message));
+$('#import').onclick = async e => {
+  if (!confirm('นำเข้าหนังสือสูงสุด 400 เล่มจาก Open Library?')) return;
+  const button = e.target; button.disabled = true; button.textContent = 'กำลังนำเข้า รอ 1-3 นาที...';
+  try { const r = await api('/admin/import', 'POST'); alert(`เพิ่มหนังสือแล้ว ${r.added} เล่ม`); await load(); }
+  catch (err) { toast(err.message); }
+  button.disabled = false; button.textContent = 'นำเข้าหนังสือพร้อมรูป 400 เล่ม';
+};
 $('#close').onclick = () => $('#modal').classList.add('hidden');
 $('#logout').onclick = async () => { await api('/auth/logout', 'POST'); location.reload(); };
 async function start() {

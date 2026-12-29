@@ -12,7 +12,7 @@ function toast(m) { $('#toast').textContent = m; $('#toast').classList.add('show
 const savedKey = () => 'saved-' + me.id;
 const saved = () => { try { return JSON.parse(localStorage.getItem(savedKey())) || []; } catch { return []; } };
 const input = (name, label, type = 'text', value = '', required = true) => `<div class="field"><label>${label}</label><input name="${name}" type="${type}" value="${esc(value)}" ${required ? 'required' : ''}></div>`;
-const cover = b => `<div class="thumb">${b.cover_url ? `<img src="${esc(b.cover_url)}" alt="ปก ${esc(b.title)}">` : esc(b.title)}</div>`;
+const cover = b => `<div class="thumb">${b.cover_url ? `<img src="${esc(b.cover_url)}" alt="ปก ${esc(b.title)}" loading="lazy">` : esc(b.title)}</div>`;
 const card = b => `<article class="item">${cover(b)}<div><h4>${esc(b.title)}</h4><p>ผู้แต่ง: ${esc(b.author)}</p><p>สำนักพิมพ์: ${esc(b.publisher || '-')}</p><p>${esc(b.category_name || 'ไม่ระบุหมวด')}</p><span class="stock ${b.available_copies ? '' : 'out'}">ว่าง ${b.available_copies}/${b.total_copies} เล่ม</span>
 <div class="actions"><button class="btn btn-primary" data-borrow="${b.id}" ${b.available_copies ? '' : 'disabled'}>ยืมหนังสือ</button><button class="btn btn-outline" data-save="${b.id}">${me && saved().includes(b.id) ? '★ เลิกบันทึก' : '☆ บันทึก'}</button><button class="btn btn-outline" data-detail="${b.id}">รายละเอียด</button></div></div></article>`;
 const grid = list => list.length ? `<div class="grid">${list.map(card).join('')}</div>` : '<div class="empty">ยังไม่มีหนังสือในรายการนี้</div>';
@@ -20,8 +20,8 @@ function filtered() {
   const has = (v, q) => String(v ?? '').toLowerCase().includes(q.trim().toLowerCase());
   let list = books.filter(b => has([b.title, b.author, b.publisher, b.isbn].join(' '), $('#q').value) && has(b.author, $('#fAuthor').value) && has(b.publisher, $('#fPublisher').value) && has(b.publication_year, $('#fYear').value) && (!$('#fFree').checked || b.available_copies > 0) && inCategory(b, category));
   // แนะนำ = ถูกยืมบ่อย, ใหม่ = 8 เล่มล่าสุด
-  if (tab === 'top') list = popular.map(p => list.find(b => b.id == p.id)).filter(Boolean);
-  if (tab === 'new') list = list.slice(0, 8);
+  if (tab === 'top') list = list.filter(b => b.recommended);
+  if (tab === 'new') list = list.slice(0, 200);
   return list;
 }
 // หมวดหลัก (เช่น 600) นับรวมหมวดย่อย (610, 620, ...)

@@ -95,7 +95,7 @@ app.get('/api/books', asyncRoute(async (req,res) => {
   if (q) { params.push(`%${q}%`); where += ` AND (b.title ILIKE $${params.length} OR b.author ILIKE $${params.length} OR COALESCE(b.isbn,'') ILIKE $${params.length})`; }
   if (category) { params.push(category); where += ` AND b.category_id=$${params.length}`; }
   const { rows } = await pool.query(
-    `SELECT b.*, c.name AS category_name FROM books b LEFT JOIN categories c ON c.id=b.category_id ${where} ORDER BY b.created_at DESC LIMIT 200`, params);
+    `SELECT b.*, c.name AS category_name FROM books b LEFT JOIN categories c ON c.id=b.category_id ${where} ORDER BY b.created_at DESC LIMIT 2000`, params);
   res.json(rows);
 }));
 app.get('/api/books/:id', asyncRoute(async (req,res) => {
@@ -174,6 +174,7 @@ app.post('/api/loans/:id/return', auth, admin, asyncRoute(async (req,res) => {
 }));
 
 require('./admin-routes')(app, { pool, auth, admin, asyncRoute });
+require('./import-books')(app, { pool, auth, admin, asyncRoute });
 app.get('*', (_req,res) => res.sendFile(path.join(__dirname,'public','index.html')));
 app.use((err,_req,res,_next) => {
   console.error(err);
@@ -184,6 +185,7 @@ const port = process.env.PORT || 3000;
 // สร้างตาราง หมวดหมู่ และแอดมินคนแรกอัตโนมัติ (ไม่ต้องใช้ Shell)
 async function setup() {
   await pool.query(require('fs').readFileSync(path.join(__dirname, 'db/schema.sql'), 'utf8'));
+  await pool.query('ALTER TABLE books ADD COLUMN IF NOT EXISTS recommended BOOLEAN NOT NULL DEFAULT false');
   // หมวดหมู่ระบบดิวอี้ ใส่ครั้งแรกครั้งเดียว และลบหมวดเริ่มต้นเดิมที่ไม่มีหนังสือ
   const { rows } = await pool.query("SELECT 1 FROM categories WHERE name LIKE '000 %'");
   if (!rows[0]) {
