@@ -66,4 +66,16 @@ module.exports = (app, { pool, auth, admin, asyncRoute }) => {
     const { rows: [l] } = await c.query('DELETE FROM loans WHERE id=$1 RETURNING book_id', [req.params.id]);
     if (l) await recount(c, l.book_id);
   }));
+  app.get('/api/popular', asyncRoute(async (_req, res) => {
+    res.json((await pool.query('SELECT b.id,b.title,COUNT(l.id)::int AS loans FROM books b JOIN loans l ON l.book_id=b.id GROUP BY b.id ORDER BY loans DESC LIMIT 5')).rows);
+  }));
+  app.put('/api/auth/profile', auth, asyncRoute(async (req, res) => {
+    const { fullName, password } = req.body || {};
+    const min = req.user.role === 'admin' ? 12 : 8;
+    if (!fullName?.trim() || (password && password.length < min)) return res.status(400).json({ error: `กรอกชื่อ และรหัสผ่านใหม่อย่างน้อย ${min} ตัว` });
+    const hash = password ? await bcrypt.hash(password, 12) : null;
+    const { rows } = await pool.query('UPDATE users SET full_name=$1,password_hash=COALESCE($2,password_hash) WHERE id=$3 RETURNING id,full_name,email,role', [fullName.trim(), hash, req.user.id]);
+    res.json({ user: rows[0] });
+  }));
+
 };

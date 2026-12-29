@@ -1,27 +1,10 @@
-<!doctype html>
-<html lang="th">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#123b35"><title>ห้องสมุดมหาวิทยาลัยเทคโนโลยีราชมงคลสุวรรณภูมิ</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/style.css">
-</head>
-<body>
-<header class="topbar"><a class="brand" href="#"><span class="brand-mark">R</span><span><b>RUS Library</b><small>ห้องสมุดมหาวิทยาลัยเทคโนโลยีราชมงคลสุวรรณภูมิ</small></span></a>
-<nav><a href="#catalog">ค้นหาหนังสือ</a><a href="#myloans" id="myLoansLink" class="hidden">รายการยืมของฉัน</a><a href="/admin.html" id="adminLink" class="hidden">จัดการระบบ</a></nav>
-<div class="account" id="accountArea"><button class="btn btn-outline" onclick="showAuth('login')">เข้าสู่ระบบ</button><button class="btn btn-primary" onclick="showAuth('register')">สมัครสมาชิก</button></div>
-</header>
-<main>
-<section class="hero"><div class="hero-copy"><span class="eyebrow">RUS DIGITAL LIBRARY</span><h1>เปิดโลกความรู้<br><em>ได้ทุกที่ ทุกเวลา</em></h1><p>ค้นคว้า อ่าน และยืมหนังสือจากห้องสมุดมหาวิทยาลัยเทคโนโลยีราชมงคลสุวรรณภูมิ</p><a class="btn btn-light" href="#catalog">ค้นหาหนังสือ <span>→</span></a></div><div class="hero-art"><div class="art-circle"></div><div class="book book-one">KNOWLEDGE</div><div class="book book-two">LEARNING</div><div class="book book-three">RESEARCH</div><div class="art-caption">READ · LEARN · GROW</div></div></section>
-<section class="stats"><div><b id="bookCount">—</b><span>รายการหนังสือ</span></div><div><b>24/7</b><span>ค้นคว้าออนไลน์</span></div><div><b>RUS</b><span>คลังความรู้เพื่อทุกคน</span></div></section>
-<section id="catalog" class="section"><div class="section-head"><div><span class="eyebrow">DISCOVER KNOWLEDGE</span><h2>ค้นหาหนังสือ</h2><p>ค้นหาจากชื่อเรื่อง ผู้แต่ง หรือ ISBN</p></div></div>
-<div class="search-panel"><div class="searchbox"><span>⌕</span><input id="searchInput" placeholder="พิมพ์ชื่อหนังสือ ผู้แต่ง หรือ ISBN..." oninput="debouncedLoad()"></div><select id="categoryFilter" onchange="loadBooks()"><option value="">ทุกหมวดหมู่</option></select><button class="btn btn-primary" onclick="loadBooks()">ค้นหา</button></div>
-<div id="bookGrid" class="book-grid"><div class="empty">กำลังโหลดรายการหนังสือ...</div></div></section>
-<section id="myloans" class="section hidden"><div class="section-head"><div><span class="eyebrow">MY ACCOUNT</span><h2>รายการยืมของฉัน</h2></div></div><div id="myLoansList"></div></section>
-</main>
-<footer><div class="brand"><span class="brand-mark">R</span><span><b>RUS Library</b><small>มหาวิทยาลัยเทคโนโลยีราชมงคลสุวรรณภูมิ</small></span></div><p>ระบบห้องสมุดออนไลน์ · เพื่อการเรียนรู้ตลอดชีวิต</p></footer>
-<div id="modal" class="modal hidden"><div class="modal-card"><button class="modal-close" onclick="closeModal()">×</button><div id="modalContent"></div></div></div>
-<div id="toast" class="toast"></div>
-<script src="/app.js"></script>
-</body></html>
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>หอสมุดมหาวิทยาลัยเทคโนโลยีราชมงคลสุวรรณภูมิ</title><link rel="stylesheet" href="/style.css"></head><body>
+<div class="shell"><div class="strip"><span>หอสมุด มทร.สุวรรณภูมิ เปิดบริการออนไลน์ตลอด 24 ชั่วโมง</span><a class="btn dark" href="/admin.html">หลังบ้านแอดมิน</a></div>
+<nav class="menu"><button data-page="home">หน้าแรก</button><button data-page="saved">รายการบันทึก</button><button data-page="loans">รายการยืมหนังสือ</button><button data-page="profile">ข้อมูลส่วนตัว</button><button data-page="guide">คู่มือการใช้</button><button data-page="contact">ติดต่อเรา</button></nav>
+<form class="find" id="find"><input id="q" placeholder="ค้นหาชื่อหนังสือ, ผู้แต่ง, สำนักพิมพ์, ISBN..."><button class="btn btn-primary">ค้นหา</button><button type="button" class="btn btn-outline" id="more">ค้นหาแบบละเอียด</button>
+<div id="advanced" class="hidden"><input id="fAuthor" placeholder="ผู้แต่ง"><input id="fPublisher" placeholder="สำนักพิมพ์"><input id="fYear" placeholder="ปีที่พิมพ์ (ค.ศ.)"><label><input type="checkbox" id="fFree"> เฉพาะเล่มที่ว่าง</label></div></form>
+<div class="banner"><div><h1 id="slideTitle"></h1><p id="slideText"></p></div><div class="ring">LIBRARY</div><div class="dots" id="dots"></div></div>
+<div class="layout"><aside><div class="box"><h3>ระบบผู้ใช้</h3><div id="userBox"></div></div><div class="box"><h3>หมวดหนังสือ</h3><div id="cats"></div></div><div class="box"><h3>5 อันดับหนังสือยอดนิยม</h3><div id="popular"></div></div></aside>
+<main><div id="content"></div></main></div>
+<footer>ระบบห้องสมุดออนไลน์ มหาวิทยาลัยเทคโนโลยีราชมงคลสุวรรณภูมิ</footer></div>
+<div id="modal" class="modal hidden"><div class="modal-card"><button class="modal-close" id="close">×</button><div id="modalContent"></div></div></div><div id="toast" class="toast"></div><script src="/app.js"></script></body></html>

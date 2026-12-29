@@ -184,9 +184,14 @@ const port = process.env.PORT || 3000;
 // สร้างตาราง หมวดหมู่ และแอดมินคนแรกอัตโนมัติ (ไม่ต้องใช้ Shell)
 async function setup() {
   await pool.query(require('fs').readFileSync(path.join(__dirname, 'db/schema.sql'), 'utf8'));
-  const { rows } = await pool.query('SELECT 1 FROM categories LIMIT 1');
-  if (!rows[0]) for (const name of ['ทั่วไป','วิทยาศาสตร์และเทคโนโลยี','วิศวกรรมศาสตร์','บริหารธุรกิจ','ภาษาและมนุษยศาสตร์','วิทยานิพนธ์'])
-    await pool.query('INSERT INTO categories(name) VALUES($1) ON CONFLICT DO NOTHING', [name]);
+  // หมวดหมู่ระบบดิวอี้ ใส่ครั้งแรกครั้งเดียว และลบหมวดเริ่มต้นเดิมที่ไม่มีหนังสือ
+  const { rows } = await pool.query("SELECT 1 FROM categories WHERE name LIKE '000 %'");
+  if (!rows[0]) {
+    await pool.query('DELETE FROM categories c WHERE name=ANY($1) AND NOT EXISTS(SELECT 1 FROM books WHERE category_id=c.id)',
+      [['ทั่วไป','วิทยาศาสตร์และเทคโนโลยี','วิศวกรรมศาสตร์','บริหารธุรกิจ','ภาษาและมนุษยศาสตร์','วิทยานิพนธ์']]);
+    for (const name of ['000 ความรู้ทั่วไป','100 ปรัชญาและจิตวิทยา','200 ศาสนา','300 สังคมศาสตร์','400 ภาษา','500 วิทยาศาสตร์','600 เทคโนโลยี (วิทยาศาสตร์ประยุกต์)','610 แพทยศาสตร์','620 วิศวกรรม','630 เกษตรศาสตร์','650 การจัดการธุรกิจ','670 อุตสาหกรรม','700 ศิลปะและนันทนาการ','800 วรรณคดี','900 ประวัติศาสตร์และภูมิศาสตร์'])
+      await pool.query('INSERT INTO categories(name) VALUES($1) ON CONFLICT DO NOTHING', [name]);
+  }
   const { ADMIN_NAME, ADMIN_EMAIL, ADMIN_PASSWORD } = process.env;
   if (ADMIN_EMAIL && ADMIN_PASSWORD?.length >= 12)
     await pool.query("INSERT INTO users(full_name,email,password_hash,role) VALUES($1,LOWER($2),$3,'admin') ON CONFLICT(email) DO NOTHING",
